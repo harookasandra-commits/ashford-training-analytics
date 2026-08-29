@@ -1,0 +1,457 @@
+<title>Invoice Processing Knowledge Check</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+
+<style>
+  :root {
+    --paper: #FAFAF9; --paper-raised: #FFFFFF; --line: #E4E1D8;
+    --ink: #22262E; --ink-soft: #565B5F; --ink-faint: #8A8E90;
+    --navy: #1F3864; --navy-deep: #14213D; --navy-tint: #EBEFF6;
+    --gold: #A8823F; --gold-tint: #F6EEDE;
+    --green: #2E6B55; --green-tint: #E7F1EB;
+    --red: #A6362A; --red-tint: #FBEAE7;
+    --shadow: 0 1px 2px rgba(20,33,61,0.06), 0 8px 24px -12px rgba(20,33,61,0.18);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #14171C; --paper-raised: #1B1F26; --line: #2B303A;
+      --ink: #EDEEEE; --ink-soft: #ABB0B6; --ink-faint: #767C84;
+      --navy: #7C9AD6; --navy-deep: #0D1526; --navy-tint: #1C2740;
+      --gold: #D2AA6C; --gold-tint: #2B2416;
+      --green: #6FBBA0; --green-tint: #16261F;
+      --red: #E38176; --red-tint: #2B1917;
+      --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 12px 28px -14px rgba(0,0,0,0.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #14171C; --paper-raised: #1B1F26; --line: #2B303A;
+    --ink: #EDEEEE; --ink-soft: #ABB0B6; --ink-faint: #767C84;
+    --navy: #7C9AD6; --navy-deep: #0D1526; --navy-tint: #1C2740;
+    --gold: #D2AA6C; --gold-tint: #2B2416;
+    --green: #6FBBA0; --green-tint: #16261F;
+    --red: #E38176; --red-tint: #2B1917;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 12px 28px -14px rgba(0,0,0,0.6);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "IBM Plex Sans", Arial, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: "IBM Plex Serif", Cambria, Georgia, serif; text-wrap: balance; margin: 0; }
+  .mono { font-family: "IBM Plex Mono", "Courier New", monospace; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .wrap { max-width: 780px; margin: 0 auto; padding: 2.6rem 1.5rem 5rem; min-height: 100vh; }
+
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding-bottom: 1.4rem; border-bottom: 1px solid var(--line); margin-bottom: 2rem;
+  }
+  .brand { display: flex; flex-direction: column; gap: 0.15rem; }
+  .brand .kicker { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  .brand .name { font-family: "IBM Plex Serif", serif; font-size: 1.05rem; font-weight: 600; color: var(--navy); }
+  .badge {
+    font-size: 0.72rem; font-weight: 600; color: var(--ink-soft); background: var(--paper-raised);
+    border: 1px solid var(--line); border-radius: 20px; padding: 0.35rem 0.75rem; white-space: nowrap;
+  }
+
+  .progress-track { height: 6px; border-radius: 4px; background: var(--line); overflow: hidden; margin-bottom: 2.2rem; }
+  .progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold), #E4C685); transition: width 0.35s ease; }
+
+  /* Start screen */
+  .start h1 { font-size: 2.1rem; color: var(--navy); line-height: 1.16; }
+  .start .lede { font-size: 1.04rem; color: var(--ink-soft); margin-top: 1rem; line-height: 1.6; max-width: 60ch; }
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-top: 2rem; }
+  .stat-card { background: var(--paper-raised); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; }
+  .stat-card .num { font-family: "IBM Plex Mono", monospace; font-size: 1.5rem; font-weight: 600; color: var(--navy); }
+  .stat-card .lbl { font-size: 0.76rem; color: var(--ink-faint); margin-top: 0.2rem; }
+  .rules-box { background: var(--navy-tint); border-radius: 12px; padding: 1.2rem 1.3rem; margin-top: 1.6rem; }
+  .rules-box h3 { font-size: 0.92rem; color: var(--navy); margin-bottom: 0.6rem; }
+  .rules-box ul { margin: 0; padding-left: 1.1rem; font-size: 0.88rem; color: var(--ink); line-height: 1.65; }
+
+  /* Question screen */
+  .q-kicker { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 0.6rem; }
+  .q-text { font-family: "IBM Plex Serif", serif; font-size: 1.32rem; color: var(--navy); line-height: 1.35; margin-bottom: 1.5rem; }
+  .options { display: flex; flex-direction: column; gap: 0.65rem; }
+  .option-btn {
+    text-align: left; font-family: inherit; font-size: 0.95rem; color: var(--ink);
+    background: var(--paper-raised); border: 1.5px solid var(--line); border-radius: 11px;
+    padding: 0.85rem 1rem; cursor: pointer; line-height: 1.5; display: flex; gap: 0.7rem; align-items: flex-start;
+    transition: border-color 0.15s ease;
+  }
+  .option-btn:hover { border-color: var(--gold); }
+  .option-btn.selected { border-color: var(--navy); background: var(--navy-tint); }
+  .option-btn .letter {
+    display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--line);
+    color: var(--ink-soft); font-size: 0.74rem; font-weight: 700; align-items: center; justify-content: center; flex: none;
+  }
+  .option-btn.selected .letter { background: var(--navy); color: #fff; }
+
+  /* Nav */
+  .navbar { display: flex; justify-content: space-between; align-items: center; margin-top: 2.2rem; gap: 1rem; }
+  .btn { font-family: "IBM Plex Sans", sans-serif; font-size: 0.88rem; font-weight: 600; padding: 0.68rem 1.2rem; border-radius: 9px; cursor: pointer; border: 1.5px solid transparent; }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--navy-deep); }
+  .btn-primary:disabled { background: var(--line); color: var(--ink-faint); cursor: not-allowed; }
+  .btn-ghost { background: transparent; color: var(--ink-soft); border-color: var(--line); }
+  .btn-ghost:hover:not(:disabled) { border-color: var(--ink-faint); }
+  .btn-ghost:disabled { opacity: 0.35; cursor: not-allowed; }
+  .nav-hint { font-size: 0.78rem; color: var(--ink-faint); }
+
+  /* Review dots */
+  .qmap { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.6rem; }
+  .qdot {
+    width: 30px; height: 30px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--paper-raised);
+    display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 600;
+    color: var(--ink-soft); cursor: pointer; font-family: "IBM Plex Mono", monospace;
+  }
+  .qdot.current { border-color: var(--gold); color: var(--navy); }
+  .qdot.done { background: var(--navy-tint); color: var(--navy); border-color: var(--navy-tint); }
+
+  /* Results */
+  .result-hero { text-align: center; padding: 1rem 0 1.4rem; }
+  .result-ring {
+    width: 132px; height: 132px; border-radius: 50%; margin: 0 auto 1.2rem;
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    border: 6px solid var(--line); position: relative;
+  }
+  .result-ring.pass { border-color: var(--green); background: var(--green-tint); }
+  .result-ring.fail { border-color: var(--red); background: var(--red-tint); }
+  .result-ring .pct { font-family: "IBM Plex Mono", monospace; font-size: 1.9rem; font-weight: 600; }
+  .result-ring.pass .pct { color: var(--green); }
+  .result-ring.fail .pct { color: var(--red); }
+  .result-ring .of { font-size: 0.7rem; color: var(--ink-faint); }
+  .result-status { font-family: "IBM Plex Serif", serif; font-size: 1.6rem; color: var(--navy); }
+  .result-sub { font-size: 0.95rem; color: var(--ink-soft); margin-top: 0.5rem; }
+
+  .breakdown-title { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; margin: 2.2rem 0 0.9rem; }
+  .mod-bar-row { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.55rem; }
+  .mod-bar-row .mlabel { width: 190px; font-size: 0.82rem; color: var(--ink-soft); flex: none; }
+  .mod-bar-track { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .mod-bar-fill { height: 100%; background: var(--navy); border-radius: 4px; }
+  .mod-bar-row .mscore { width: 46px; text-align: right; font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; color: var(--ink-faint); flex: none; }
+
+  .review-item {
+    background: var(--paper-raised); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.2rem; margin-top: 0.8rem;
+  }
+  .review-item .rq { font-size: 0.92rem; color: var(--ink); font-weight: 600; line-height: 1.5; }
+  .review-item .ra { font-size: 0.86rem; margin-top: 0.55rem; line-height: 1.5; }
+  .review-item .ra.wrong { color: var(--red); }
+  .review-item .ra.right { color: var(--green); }
+  .review-item .ref { font-size: 0.74rem; color: var(--ink-faint); margin-top: 0.4rem; font-family: "IBM Plex Mono", monospace; }
+  .review-item.correct { border-left: 3px solid var(--green); }
+  .review-item.incorrect { border-left: 3px solid var(--red); }
+
+  .retry-box { background: var(--gold-tint); border-radius: 12px; padding: 1.2rem 1.3rem; margin-top: 1.6rem; font-size: 0.88rem; color: var(--ink); line-height: 1.6; }
+  .retry-box strong { color: var(--navy); }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <span class="kicker">Knowledge Check · KC-AP-001</span>
+      <span class="name">Invoice Processing &amp; 3-Way Match</span>
+    </div>
+    <span class="badge" id="topBadge">12 questions · 80% to pass</span>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+  <div id="screenStart" class="screen active">
+    <h1>Ready to test what you've learned?</h1>
+    <p class="lede">This assessment covers Modules 1–5 of your onboarding curriculum (TC-AP-001) — process fundamentals, key documents, the 3-way match, exception handling, and controls. Answer based on SOP-AP-001; if you're unsure, that itself is useful information for your AP Manager.</p>
+    <div class="stat-row">
+      <div class="stat-card"><div class="num">12</div><div class="lbl">Questions</div></div>
+      <div class="stat-card"><div class="num">80%</div><div class="lbl">Required to pass</div></div>
+      <div class="stat-card"><div class="num">~15</div><div class="lbl">Minutes</div></div>
+    </div>
+    <div class="rules-box">
+      <h3>Before you begin</h3>
+      <ul>
+        <li>You can move back and forth between questions and change an answer before submitting.</li>
+        <li>Correct answers are shown only after you submit — this is a graded assessment, not practice.</li>
+        <li>Below 80%: per TC-AP-001, you'll review missed topics with your AP Manager and retake once.</li>
+      </ul>
+    </div>
+    <div class="navbar">
+      <span></span>
+      <button class="btn btn-primary" id="btnStart">Begin Assessment</button>
+    </div>
+  </div>
+
+  <div id="screenQuiz" class="screen">
+    <div class="q-kicker" id="qKicker"></div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="qOptions"></div>
+    <div class="qmap" id="qmap"></div>
+    <div class="navbar">
+      <button class="btn btn-ghost" id="btnBack">Back</button>
+      <span class="nav-hint" id="navHint"></span>
+      <button class="btn btn-primary" id="btnNext">Next</button>
+    </div>
+  </div>
+
+  <div id="screenResults" class="screen">
+    <div class="result-hero">
+      <div class="result-ring" id="resultRing"><div class="pct" id="resultPct">–</div><div class="of" id="resultOf"></div></div>
+      <div class="result-status" id="resultStatus"></div>
+      <div class="result-sub" id="resultSub"></div>
+    </div>
+
+    <div id="retryBox"></div>
+
+    <div class="breakdown-title">Score by Module</div>
+    <div id="modBreakdown"></div>
+
+    <div class="breakdown-title">Answer Review</div>
+    <div id="reviewList"></div>
+
+    <div class="navbar">
+      <button class="btn btn-ghost" id="btnRetake">Retake Assessment</button>
+      <span></span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var QUESTIONS = [
+    { id: "q1", module: "Module 1 · Process Overview",
+      text: "What is the primary purpose of the 3-way match control?",
+      options: [
+        "To slow down invoice processing so errors are less likely",
+        "To verify the Invoice, Purchase Order, and Goods/Service Receipt agree before payment is authorized",
+        "To confirm the vendor's tax ID is on file",
+        "To calculate the total amount owed to a vendor for the month"
+      ], correct: 1, ref: "SOP-AP-001 §3 — Definitions" },
+
+    { id: "q2", module: "Module 1 · Process Overview",
+      text: "Under segregation of duties, who approves an invoice you matched and processed?",
+      options: [
+        "You approve it yourself once you're confident it's correct",
+        "The vendor confirms approval by email",
+        "The AP Manager — never the associate who processed it",
+        "Approval isn't required if the match was clean"
+      ], correct: 2, ref: "SOP-AP-001 §7 — Controls & Compliance" },
+
+    { id: "q3", module: "Module 2 · POs & Goods Receipts",
+      text: "What does a Goods/Service Receipt (GR) confirm?",
+      options: [
+        "That the vendor has been paid",
+        "That the goods or services were actually received",
+        "That the Purchase Order was approved by Finance",
+        "That the invoice amount is correct"
+      ], correct: 1, ref: "SOP-AP-001 §3 — Definitions" },
+
+    { id: "q4", module: "Module 2 · POs & Goods Receipts",
+      text: "Before matching an invoice to a PO, what must you confirm about the PO?",
+      options: [
+        "That it was created more than 30 days ago",
+        "That it is open (not closed/cancelled) with sufficient remaining balance",
+        "That it was issued by the AP Manager personally",
+        "Nothing — any PO number on the invoice is sufficient"
+      ], correct: 1, ref: "SOP-AP-001 §5 — Procedure, Step 3" },
+
+    { id: "q5", module: "Module 3 · The 3-Way Match",
+      text: "What is the correct sequence of the first three steps in invoice processing?",
+      options: [
+        "Post for payment → Log invoice → Retrieve PO",
+        "Retrieve GR → Retrieve PO → Log invoice",
+        "Log invoice → Retrieve PO → Retrieve GR",
+        "Route for approval → Log invoice → Retrieve GR"
+      ], correct: 2, ref: "SOP-AP-001 §5 — Procedure, Steps 2–4" },
+
+    { id: "q6", module: "Module 3 · The 3-Way Match",
+      text: "Which three attributes must the Invoice, PO, and GR agree on for a clean match?",
+      options: [
+        "Vendor, item/quantity, and price",
+        "Invoice date, due date, and payment method",
+        "Department, cost center, and GL code",
+        "Vendor address, phone number, and email"
+      ], correct: 0, ref: "SOP-AP-001 §5 — Procedure, Step 5" },
+
+    { id: "q7", module: "Module 4 · Exception Handling",
+      text: "An invoice's price is 1.3% above the PO price ($18 over on a $1,400 line). What's the correct action?",
+      options: [
+        "Escalate to the AP Manager immediately",
+        "Reject the invoice and return it to the vendor",
+        "Approve it and note the reason — it's within the 2%/$25 tolerance",
+        "Hold it until the next audit cycle"
+      ], correct: 2, ref: "SOP-AP-001 §6.1 — Price Variance Within Tolerance" },
+
+    { id: "q8", module: "Module 4 · Exception Handling",
+      text: "The invoiced quantity doesn't match the Goods Receipt. What should you do first?",
+      options: [
+        "Approve the invoice as billed, since the vendor shipped it",
+        "Contact the requesting department to confirm the actual quantity received",
+        "Split the difference and approve a partial quantity",
+        "Automatically reject the invoice"
+      ], correct: 1, ref: "SOP-AP-001 §6.3 — Quantity Mismatch" },
+
+    { id: "q9", module: "Module 4 · Exception Handling",
+      text: "There is no Goods/Service Receipt on file for an invoice you're processing. What do you do?",
+      options: [
+        "Assume receipt occurred and proceed with the match",
+        "Create the GR yourself based on the invoice",
+        "Hold the invoice and notify the requesting department that a GR is required",
+        "Escalate directly to Internal Audit"
+      ], correct: 2, ref: "SOP-AP-001 §6.4 — Missing or Incomplete Goods/Service Receipt" },
+
+    { id: "q10", module: "Module 4 · Exception Handling",
+      text: "You notice an invoice appears to be a duplicate of one processed two weeks ago. What's the correct action?",
+      options: [
+        "Process it — duplicate billing happens and isn't your concern",
+        "Delete the older invoice record to avoid confusion",
+        "Flag it as a potential duplicate and confirm with the AP Manager before processing or rejecting",
+        "Reject it automatically without checking further"
+      ], correct: 2, ref: "SOP-AP-001 §6.6 — Suspected Duplicate Invoice" },
+
+    { id: "q11", module: "Module 5 · Controls & Compliance",
+      text: "Your AP Manager verbally approves a price variance in a hallway conversation. Is that sufficient to proceed?",
+      options: [
+        "Yes, a verbal approval from the AP Manager is always sufficient",
+        "No — approval for exceptions above tolerance must be in writing (email or ERP comment)",
+        "Yes, as long as you tell a coworker about it afterward",
+        "No approval is needed for price variances of any size"
+      ], correct: 1, ref: "SOP-AP-001 §6.2 &amp; §7 — Controls & Compliance" },
+
+    { id: "q12", module: "Module 5 · Controls & Compliance",
+      text: "What is the minimum retention period for AP supporting documentation (invoice, PO, GR, approval)?",
+      options: [
+        "90 days", "1 year", "7 years", "Indefinitely, but only for exceptions"
+      ], correct: 2, ref: "SOP-AP-001 §7 — Controls & Compliance" }
+  ];
+
+  var TOTAL = QUESTIONS.length;
+  var PASS_PCT = 80;
+  var state = { index: 0, answers: {} };
+
+  function el(html) { var d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstElementChild; }
+  function show(id) {
+    ["screenStart", "screenQuiz", "screenResults"].forEach(function (s) {
+      document.getElementById(s).classList.toggle("active", s === id);
+    });
+  }
+  function setProgress(pct) { document.getElementById("progressFill").style.width = pct + "%"; }
+
+  document.getElementById("btnStart").addEventListener("click", function () {
+    state = { index: 0, answers: {} };
+    show("screenQuiz");
+    renderQuestion();
+  });
+
+  function renderQuestion() {
+    var q = QUESTIONS[state.index];
+    document.getElementById("qKicker").textContent = q.module + " · Question " + (state.index + 1) + " of " + TOTAL;
+    document.getElementById("qText").textContent = q.text;
+    setProgress(Math.round(((state.index) / TOTAL) * 100));
+
+    var opts = document.getElementById("qOptions");
+    opts.innerHTML = "";
+    q.options.forEach(function (optText, i) {
+      var letter = String.fromCharCode(65 + i);
+      var selected = state.answers[q.id] === i;
+      var b = el('<button class="option-btn' + (selected ? " selected" : "") + '"><span class="letter">' + letter + "</span><span>" + optText + "</span></button>");
+      b.addEventListener("click", function () {
+        state.answers[q.id] = i;
+        renderQuestion();
+      });
+      opts.appendChild(b);
+    });
+
+    var map = document.getElementById("qmap");
+    map.innerHTML = "";
+    QUESTIONS.forEach(function (qq, i) {
+      var d = el('<div class="qdot' + (i === state.index ? " current" : "") + (state.answers[qq.id] !== undefined ? " done" : "") + '">' + (i + 1) + "</div>");
+      d.addEventListener("click", function () { state.index = i; renderQuestion(); });
+      map.appendChild(d);
+    });
+
+    document.getElementById("btnBack").disabled = state.index === 0;
+    var next = document.getElementById("btnNext");
+    var allAnswered = QUESTIONS.every(function (qq) { return state.answers[qq.id] !== undefined; });
+    var atLast = state.index === TOTAL - 1;
+    next.textContent = atLast ? "Submit Assessment" : "Next";
+    next.disabled = atLast ? !allAnswered : false;
+    document.getElementById("navHint").textContent = (atLast && !allAnswered) ? "Answer all questions before submitting" : "";
+  }
+
+  document.getElementById("btnBack").addEventListener("click", function () {
+    if (state.index > 0) { state.index--; renderQuestion(); }
+  });
+  document.getElementById("btnNext").addEventListener("click", function () {
+    if (state.index < TOTAL - 1) { state.index++; renderQuestion(); return; }
+    submitAssessment();
+  });
+
+  function submitAssessment() {
+    var correctCount = 0;
+    var byModule = {};
+    QUESTIONS.forEach(function (q) {
+      byModule[q.module] = byModule[q.module] || { correct: 0, total: 0 };
+      byModule[q.module].total++;
+      if (state.answers[q.id] === q.correct) { correctCount++; byModule[q.module].correct++; }
+    });
+    var pct = Math.round((correctCount / TOTAL) * 100);
+    var passed = pct >= PASS_PCT;
+
+    setProgress(100);
+    var ring = document.getElementById("resultRing");
+    ring.className = "result-ring " + (passed ? "pass" : "fail");
+    document.getElementById("resultPct").textContent = pct + "%";
+    document.getElementById("resultOf").textContent = correctCount + " of " + TOTAL + " correct";
+    document.getElementById("resultStatus").textContent = passed ? "Passed" : "Not Yet Passed";
+    document.getElementById("resultSub").textContent = passed
+      ? "You've met the 80% requirement for Knowledge Check KC-AP-001. Your AP Manager will schedule your Week 2 supervised practice."
+      : "You're below the 80% requirement. This is a normal part of learning — review the topics below with your AP Manager before retaking.";
+
+    var retryBox = document.getElementById("retryBox");
+    retryBox.innerHTML = "";
+    if (!passed) {
+      retryBox.appendChild(el('<div class="retry-box"><strong>Next step:</strong> Per TC-AP-001, review the missed topics below with your AP Manager, then retake this assessment. A second attempt below 80% triggers a 1:1 coaching session before a further retake.</div>'));
+    }
+
+    var modWrap = document.getElementById("modBreakdown");
+    modWrap.innerHTML = "";
+    Object.keys(byModule).forEach(function (m) {
+      var d = byModule[m];
+      var mp = Math.round((d.correct / d.total) * 100);
+      modWrap.appendChild(el('<div class="mod-bar-row"><span class="mlabel">' + m + '</span><div class="mod-bar-track"><div class="mod-bar-fill" style="width:' + mp + '%"></div></div><span class="mscore">' + d.correct + "/" + d.total + "</span></div>"));
+    });
+
+    var reviewList = document.getElementById("reviewList");
+    reviewList.innerHTML = "";
+    QUESTIONS.forEach(function (q, i) {
+      var chosen = state.answers[q.id];
+      var isCorrect = chosen === q.correct;
+      var item = el('<div class="review-item ' + (isCorrect ? "correct" : "incorrect") + '"></div>');
+      item.appendChild(el('<div class="rq">' + (i + 1) + ". " + q.text + "</div>"));
+      if (!isCorrect) {
+        item.appendChild(el('<div class="ra wrong">Your answer: ' + q.options[chosen] + "</div>"));
+        item.appendChild(el('<div class="ra right">Correct answer: ' + q.options[q.correct] + "</div>"));
+      } else {
+        item.appendChild(el('<div class="ra right">Correct: ' + q.options[q.correct] + "</div>"));
+      }
+      item.appendChild(el('<div class="ref">' + q.ref + "</div>"));
+      reviewList.appendChild(item);
+    });
+
+    show("screenResults");
+  }
+
+  document.getElementById("btnRetake").addEventListener("click", function () {
+    state = { index: 0, answers: {} };
+    setProgress(0);
+    show("screenStart");
+  });
+})();
+</script>

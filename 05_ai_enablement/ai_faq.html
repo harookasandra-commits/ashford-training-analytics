@@ -1,0 +1,277 @@
+<title>Invoice Processing FAQ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+
+<style>
+  :root {
+    --paper: #FAFAF9; --paper-raised: #FFFFFF; --line: #E4E1D8;
+    --ink: #22262E; --ink-soft: #565B5F; --ink-faint: #8A8E90;
+    --navy: #1F3864; --navy-deep: #14213D; --navy-tint: #EBEFF6;
+    --gold: #A8823F; --gold-tint: #F6EEDE;
+    --green: #2E6B55; --green-tint: #E7F1EB;
+    --purple: #5B4B8A; --purple-tint: #EEEAF6;
+    --shadow: 0 1px 2px rgba(20,33,61,0.06), 0 8px 24px -12px rgba(20,33,61,0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #14171C; --paper-raised: #1B1F26; --line: #2B303A;
+      --ink: #EDEEEE; --ink-soft: #ABB0B6; --ink-faint: #767C84;
+      --navy: #7C9AD6; --navy-deep: #0D1526; --navy-tint: #1C2740;
+      --gold: #D2AA6C; --gold-tint: #2B2416;
+      --green: #6FBBA0; --green-tint: #16261F;
+      --purple: #B3A4E0; --purple-tint: #241F35;
+      --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 12px 28px -14px rgba(0,0,0,0.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #14171C; --paper-raised: #1B1F26; --line: #2B303A;
+    --ink: #EDEEEE; --ink-soft: #ABB0B6; --ink-faint: #767C84;
+    --navy: #7C9AD6; --navy-deep: #0D1526; --navy-tint: #1C2740;
+    --gold: #D2AA6C; --gold-tint: #2B2416;
+    --green: #6FBBA0; --green-tint: #16261F;
+    --purple: #B3A4E0; --purple-tint: #241F35;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 12px 28px -14px rgba(0,0,0,0.6);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: "IBM Plex Serif", Cambria, Georgia, serif; text-wrap: balance; margin: 0; }
+  .mono { font-family: "IBM Plex Mono", monospace; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  a { color: var(--navy); }
+
+  .hero { background: var(--navy-deep); color: #fff; padding: 2.6rem 1.5rem 2.2rem; }
+  .hero-inner { max-width: 880px; margin: 0 auto; }
+  .hero .kicker { font-size: 0.72rem; letter-spacing: 0.11em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  .hero h1 { font-size: 2.1rem; color: #fff; margin-top: 0.5rem; line-height: 1.2; }
+  .hero p { font-size: 1rem; color: #B9C4DC; margin-top: 0.7rem; max-width: 62ch; line-height: 1.55; }
+
+  .method-toggle {
+    display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.2rem;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #fff;
+    padding: 0.55rem 0.95rem; border-radius: 30px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    font-family: inherit;
+  }
+  .method-toggle:hover { background: rgba(255,255,255,0.14); }
+  .method-toggle svg { width: 15px; height: 15px; transition: transform 0.2s ease; }
+  .method-toggle.open svg { transform: rotate(180deg); }
+
+  .method-panel {
+    max-width: 880px; margin: 0 auto; overflow: hidden; max-height: 0; transition: max-height 0.3s ease;
+  }
+  .method-panel.open { max-height: 900px; }
+  .method-panel-inner { padding: 1.6rem 0 0.4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 700px) { .method-panel-inner { grid-template-columns: 1fr; } }
+  .method-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 1.1rem 1.2rem; }
+  .method-card .step-n { font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; color: var(--gold); font-weight: 600; }
+  .method-card h3 { font-size: 0.95rem; color: #fff; margin-top: 0.3rem; }
+  .method-card p { font-size: 0.83rem; color: #B9C4DC; line-height: 1.55; margin-top: 0.4rem; }
+
+  .controls { max-width: 880px; margin: -1.6rem auto 0; padding: 0 1.5rem; position: relative; z-index: 2; }
+  .search-box {
+    background: var(--paper-raised); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 0.7rem; padding: 0.85rem 1.1rem;
+  }
+  .search-box svg { width: 18px; height: 18px; color: var(--ink-faint); flex: none; }
+  .search-box input {
+    border: none; outline: none; font-family: inherit; font-size: 0.98rem; width: 100%; background: transparent; color: var(--ink);
+  }
+  .search-box input::placeholder { color: var(--ink-faint); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+  .chip {
+    font-family: inherit; font-size: 0.82rem; font-weight: 600; color: var(--ink-soft);
+    background: var(--paper-raised); border: 1.5px solid var(--line); border-radius: 20px; padding: 0.42rem 0.85rem; cursor: pointer;
+  }
+  .chip.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+  .content { max-width: 880px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .cat-group { margin-bottom: 2rem; }
+  .cat-title { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); font-weight: 700; margin-bottom: 0.7rem; }
+  .cat-count { font-weight: 500; color: var(--ink-faint); text-transform: none; letter-spacing: 0; }
+
+  .faq-item { background: var(--paper-raised); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 0.6rem; overflow: hidden; }
+  .faq-q {
+    width: 100%; text-align: left; background: none; border: none; cursor: pointer; font-family: inherit;
+    padding: 1rem 1.1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  }
+  .faq-q span.qtext { font-size: 0.96rem; font-weight: 600; color: var(--ink); line-height: 1.45; }
+  .faq-q .chev { width: 18px; height: 18px; color: var(--ink-faint); flex: none; transition: transform 0.2s ease; }
+  .faq-item.open .faq-q .chev { transform: rotate(180deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.25s ease; }
+  .faq-item.open .faq-a { max-height: 500px; }
+  .faq-a-inner { padding: 0 1.1rem 1.1rem; font-size: 0.9rem; color: var(--ink-soft); line-height: 1.6; }
+  .faq-a-inner .ref {
+    display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.7rem; font-size: 0.74rem;
+    color: var(--navy); background: var(--navy-tint); padding: 0.28rem 0.6rem; border-radius: 6px; font-family: "IBM Plex Mono", monospace;
+  }
+
+  .empty { text-align: center; padding: 3rem 1rem; color: var(--ink-faint); font-size: 0.94rem; }
+
+  .footer-note {
+    max-width: 880px; margin: 0 auto; padding: 0 1.5rem 3rem; font-size: 0.82rem; color: var(--ink-faint); line-height: 1.6;
+    border-top: 1px solid var(--line); padding-top: 1.5rem;
+  }
+  .footer-note strong { color: var(--ink-soft); }
+</style>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="kicker">AI-Powered FAQ · Knowledge Base · KB-AP-001</div>
+    <h1>Invoice Processing &amp; 3-Way Match — FAQ</h1>
+    <p>Fast answers to the questions Finance Operations Associates ask most, sourced directly from SOP-AP-001 and JA-AP-001. Search or browse by topic below.</p>
+    <button class="method-toggle" id="methodToggle">
+      <span>How this FAQ was built</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="method-panel" id="methodPanel">
+      <div class="method-panel-inner">
+        <div class="method-card">
+          <div class="step-n">STEP 1 · AI-ASSISTED</div>
+          <h3>Draft generated from source documents</h3>
+          <p>Every question and draft answer was generated by AI, working only from SOP-AP-001, JA-AP-001, and TC-AP-001 — no outside knowledge or assumptions were introduced.</p>
+        </div>
+        <div class="method-card">
+          <div class="step-n">STEP 2 · HUMAN-REVIEWED</div>
+          <h3>Checked against the SOP, line by line</h3>
+          <p>Kasandra Haro (Training Content Specialist) reviewed every answer against the source SOP section it cites, correcting any AI answer that drifted from the documented procedure.</p>
+        </div>
+        <div class="method-card">
+          <div class="step-n">STEP 3 · AI-ASSISTED</div>
+          <h3>Organized &amp; tagged by topic</h3>
+          <p>AI grouped the validated questions into categories and attached the exact SOP section reference to each answer, so every claim here is traceable to its source.</p>
+        </div>
+        <div class="method-card">
+          <div class="step-n">MAINTENANCE</div>
+          <h3>This FAQ is a living document</h3>
+          <p>Whenever SOP-AP-001 is revised, this FAQ is regenerated from the updated source and re-validated — it never drifts ahead of the procedure it explains.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="search-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="searchInput" placeholder="Search — e.g. “duplicate invoice”, “price tolerance”, “retention”…" autocomplete="off">
+  </div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div class="content" id="content"></div>
+
+<div class="footer-note">
+  <strong>Source of truth:</strong> SOP-AP-001 (Invoice Processing &amp; 3-Way Match) and JA-AP-001 (Job Aid). If this FAQ ever appears to conflict with the SOP, the SOP governs — please flag it to your AP Manager so this page can be corrected.<br><br>
+  Still need help? Ask your AP Manager, or review the full procedure in SOP-AP-001.
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DATA = [
+    { cat: "Getting Started", q: "What is the 3-way match, in one sentence?", a: "It's the check that confirms the Invoice, the Purchase Order, and the Goods/Service Receipt all agree on vendor, item, quantity, and price before an invoice is approved for payment.", ref: "SOP-AP-001 §3" },
+    { cat: "Getting Started", q: "What's the very first thing I should do when an invoice arrives?", a: "Confirm it includes a valid PO number, vendor name, invoice number, invoice date, and amount due. If anything required is missing, return it to the vendor and log the return — don't start matching an incomplete invoice.", ref: "SOP-AP-001 §5, Step 1" },
+    { cat: "Getting Started", q: "Do I need to log an invoice even if I'm about to reject it?", a: "Yes. Every invoice gets logged and date-stamped as soon as it's received — that's what starts the audit trail, regardless of what happens next.", ref: "SOP-AP-001 §5, Step 2" },
+    { cat: "Getting Started", q: "What's the difference between the SOP, the Job Aid, and this FAQ?", a: "The SOP (SOP-AP-001) is the full, formal procedure — your source of truth. The Job Aid (JA-AP-001) is a one-page quick-reference for your desk. This FAQ answers specific questions fast, but always points back to the SOP section behind the answer.", ref: "— (about this FAQ)" },
+
+    { cat: "POs & Goods Receipts", q: "What do I check on a Purchase Order before matching against it?", a: "Confirm the PO is open — not closed or cancelled — and has enough remaining balance to cover the invoice amount.", ref: "SOP-AP-001 §5, Step 3" },
+    { cat: "POs & Goods Receipts", q: "What exactly does a Goods/Service Receipt confirm?", a: "That the goods or services on the PO were actually received or performed, and accepted by the requesting department — it's the internal proof of delivery, independent of what the vendor says on the invoice.", ref: "SOP-AP-001 §3" },
+    { cat: "POs & Goods Receipts", q: "Who is responsible for creating the Goods Receipt?", a: "The requesting department — not Finance Operations. If a GR is missing, you notify the requester; you don't create it yourself.", ref: "SOP-AP-001 §6.4" },
+    { cat: "POs & Goods Receipts", q: "Can I process an invoice against a closed PO?", a: "No. A closed PO can't be matched against. If an invoice references a closed or cancelled PO, treat it as an exception and escalate rather than forcing the match.", ref: "SOP-AP-001 §5, Step 3" },
+
+    { cat: "The 3-Way Match", q: "What three things does the match actually compare?", a: "Vendor, item(s)/quantity, and price — across the Invoice, the PO, and the Goods Receipt. If all three documents agree on those points, the match is clean.", ref: "SOP-AP-001 §5, Step 5" },
+    { cat: "The 3-Way Match", q: "What happens after a clean match?", a: "You route the invoice for AP Manager approval, then — once approved — post it for payment and file the full documentation package (invoice, PO, GR, approval).", ref: "SOP-AP-001 §5, Steps 7–10" },
+    { cat: "The 3-Way Match", q: "Can I approve an invoice I matched myself?", a: "Never. Segregation of duties requires that the person who matches and processes an invoice is not the same person who approves it — even for a perfectly clean match.", ref: "SOP-AP-001 §7" },
+
+    { cat: "Exceptions & Escalations", q: "How much price variance is okay without escalating?", a: "Up to 2% or $25 per line item, whichever is greater. Within that range, approve and note the reason — no escalation needed.", ref: "SOP-AP-001 §6.1" },
+    { cat: "Exceptions & Escalations", q: "What if the price variance is bigger than that?", a: "Don't approve it. Escalate to the AP Manager with the invoice, PO, and a summary of the variance, and get written approval — verbal approval isn't sufficient. Target resolution is within 2 business days.", ref: "SOP-AP-001 §6.2" },
+    { cat: "Exceptions & Escalations", q: "The invoiced quantity doesn't match the Goods Receipt — what do I do?", a: "Contact the requesting department to confirm the actual quantity received. If the GR was recorded in error, ask them to correct it; if the vendor over- or under-shipped, hold the invoice and notify the vendor. Don't approve a quantity mismatch without written confirmation.", ref: "SOP-AP-001 §6.3" },
+    { cat: "Exceptions & Escalations", q: "There's no Goods Receipt on file at all — now what?", a: "Place the invoice on hold and notify the requesting department that a GR is required. Don't process further until it's confirmed and recorded.", ref: "SOP-AP-001 §6.4" },
+    { cat: "Exceptions & Escalations", q: "The invoice references a PO I can't find — what's the process?", a: "Don't attempt to force a match. Route the invoice to the Non-PO Invoice Approval workflow and notify the AP Manager — this falls outside the standard 3-way match entirely.", ref: "SOP-AP-001 §6.5" },
+    { cat: "Exceptions & Escalations", q: "I think an invoice might be a duplicate — what should I do?", a: "Flag it as a potential duplicate immediately. Don't process it either way until the AP Manager confirms whether it's genuinely new or already been paid.", ref: "SOP-AP-001 §6.6" },
+    { cat: "Exceptions & Escalations", q: "My AP Manager told me an exception is fine over Slack/in person — is that enough?", a: "No. Any exception above tolerance requires written confirmation — an email or ERP comment. A verbal or informal \"it's fine\" doesn't satisfy the control, no matter who said it.", ref: "SOP-AP-001 §6.2 &amp; §7" },
+
+    { cat: "Controls & Compliance", q: "Why can't I approve my own invoice if I'm confident it's correct?", a: "Segregation of duties isn't about trust in any one person — it's a structural control. If one person could both process and approve, a single mistake or bad actor could move money with no independent check.", ref: "SOP-AP-001 §7" },
+    { cat: "Controls & Compliance", q: "How long do I need to keep invoice documentation?", a: "A minimum of 7 years, per company records retention policy — this applies to every processed invoice, whether it matched cleanly or went through exception handling.", ref: "SOP-AP-001 §7" },
+    { cat: "Controls & Compliance", q: "What counts as a complete documentation package?", a: "The invoice, the PO, the Goods Receipt, and the approval record, kept together and retrievable within 24 hours of an audit request.", ref: "SOP-AP-001 §5, Step 10" },
+    { cat: "Controls & Compliance", q: "Can Internal Audit review any invoice at any time?", a: "Yes. Internal Audit may sample any processed invoice at any time to verify SOP compliance — treat every file as if it could be reviewed.", ref: "SOP-AP-001 §7" },
+
+    { cat: "Tools & Resources", q: "Where do I go if this FAQ doesn't answer my question?", a: "Check JA-AP-001 (Job Aid) for a quick-reference view, or SOP-AP-001 for the full procedure. If it's still unclear, ask your AP Manager — never guess on a live invoice.", ref: "— (escalation path)" },
+    { cat: "Tools & Resources", q: "Is this FAQ a substitute for training?", a: "No. It's a fast-reference companion to your onboarding curriculum (TC-AP-001) — Modules 1–5, the Knowledge Check, and supervised practice remain how you actually get certified on this process.", ref: "TC-AP-001" }
+  ];
+
+  var CATS = [];
+  DATA.forEach(function (d) { if (CATS.indexOf(d.cat) === -1) CATS.push(d.cat); });
+
+  var state = { query: "", cat: "All" };
+
+  function renderChips() {
+    var chips = document.getElementById("chips");
+    chips.innerHTML = "";
+    ["All"].concat(CATS).forEach(function (c) {
+      var b = document.createElement("button");
+      b.className = "chip" + (state.cat === c ? " active" : "");
+      b.textContent = c + (c === "All" ? "" : "");
+      b.addEventListener("click", function () { state.cat = c; render(); });
+      chips.appendChild(b);
+    });
+  }
+
+  function matches(item) {
+    var q = state.query.trim().toLowerCase();
+    var catOk = state.cat === "All" || item.cat === state.cat;
+    if (!catOk) return false;
+    if (!q) return true;
+    return (item.q + " " + item.a).toLowerCase().indexOf(q) !== -1;
+  }
+
+  function render() {
+    renderChips();
+    var content = document.getElementById("content");
+    content.innerHTML = "";
+    var results = DATA.filter(matches);
+
+    if (results.length === 0) {
+      content.innerHTML = '<div class="empty">No matches. Try a different term, or browse by topic above.</div>';
+      return;
+    }
+
+    var order = state.cat === "All" ? CATS : [state.cat];
+    order.forEach(function (cat) {
+      var items = results.filter(function (d) { return d.cat === cat; });
+      if (items.length === 0) return;
+      var group = document.createElement("div");
+      group.className = "cat-group";
+      group.innerHTML = '<div class="cat-title">' + cat + ' <span class="cat-count">(' + items.length + ")</span></div>";
+      items.forEach(function (item) {
+        var wrap = document.createElement("div");
+        wrap.className = "faq-item";
+        wrap.innerHTML =
+          '<button class="faq-q"><span class="qtext">' + item.q + '</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>' +
+          '<div class="faq-a"><div class="faq-a-inner">' + item.a + '<br><span class="ref">' + item.ref + "</span></div></div>";
+        wrap.querySelector(".faq-q").addEventListener("click", function () {
+          wrap.classList.toggle("open");
+        });
+        group.appendChild(wrap);
+      });
+      content.appendChild(group);
+    });
+  }
+
+  document.getElementById("searchInput").addEventListener("input", function (e) {
+    state.query = e.target.value; render();
+  });
+
+  var toggle = document.getElementById("methodToggle");
+  var panel = document.getElementById("methodPanel");
+  toggle.addEventListener("click", function () {
+    var open = panel.classList.toggle("open");
+    toggle.classList.toggle("open", open);
+  });
+
+  render();
+})();
+</script>

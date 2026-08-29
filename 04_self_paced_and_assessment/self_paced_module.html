@@ -1,0 +1,744 @@
+<title>Exception Handling & Compliance</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+
+<style>
+  /* ===================== Design tokens ===================== */
+  :root {
+    --paper: #FAFAF9;
+    --paper-raised: #FFFFFF;
+    --line: #E4E1D8;
+    --ink: #22262E;
+    --ink-soft: #565B5F;
+    --ink-faint: #8A8E90;
+    --navy: #1F3864;
+    --navy-deep: #14213D;
+    --navy-tint: #EBEFF6;
+    --gold: #A8823F;
+    --gold-tint: #F6EEDE;
+    --green: #2E6B55;
+    --green-tint: #E7F1EB;
+    --red: #A6362A;
+    --red-tint: #FBEAE7;
+    --shadow: 0 1px 2px rgba(20, 33, 61, 0.06), 0 8px 24px -12px rgba(20, 33, 61, 0.18);
+    --radius: 14px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #14171C;
+      --paper-raised: #1B1F26;
+      --line: #2B303A;
+      --ink: #EDEEEE;
+      --ink-soft: #ABB0B6;
+      --ink-faint: #767C84;
+      --navy: #7C9AD6;
+      --navy-deep: #0D1526;
+      --navy-tint: #1C2740;
+      --gold: #D2AA6C;
+      --gold-tint: #2B2416;
+      --green: #6FBBA0;
+      --green-tint: #16261F;
+      --red: #E38176;
+      --red-tint: #2B1917;
+      --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 12px 28px -14px rgba(0,0,0,0.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #14171C;
+    --paper-raised: #1B1F26;
+    --line: #2B303A;
+    --ink: #EDEEEE;
+    --ink-soft: #ABB0B6;
+    --ink-faint: #767C84;
+    --navy: #7C9AD6;
+    --navy-deep: #0D1526;
+    --navy-tint: #1C2740;
+    --gold: #D2AA6C;
+    --gold-tint: #2B2416;
+    --green: #6FBBA0;
+    --green-tint: #16261F;
+    --red: #E38176;
+    --red-tint: #2B1917;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 12px 28px -14px rgba(0,0,0,0.6);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: "IBM Plex Serif", Cambria, Georgia, serif; text-wrap: balance; margin: 0; }
+  code, .mono { font-family: "IBM Plex Mono", "Courier New", monospace; }
+  ::selection { background: var(--gold-tint); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .app {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ===================== Sidebar ===================== */
+  .rail {
+    background: var(--navy-deep);
+    color: #E7ECF6;
+    padding: 1.6rem 1.3rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.3rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .brand-kicker {
+    font-size: 0.68rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .brand-title {
+    font-family: "IBM Plex Serif", serif;
+    font-size: 1.28rem;
+    font-weight: 600;
+    line-height: 1.25;
+    margin-top: 0.35rem;
+    color: #fff;
+  }
+  .brand-sub {
+    font-size: 0.78rem;
+    color: #9FADC7;
+    margin-top: 0.3rem;
+  }
+
+  .progress-block { margin-top: 0.2rem; }
+  .progress-label {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 0.72rem; color: #9FADC7; margin-bottom: 0.4rem;
+  }
+  .progress-label .num { font-family: "IBM Plex Mono", monospace; color: #fff; font-weight: 600; }
+  .progress-track {
+    height: 6px; border-radius: 4px; background: rgba(255,255,255,0.12); overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--gold), #E4C685);
+    transition: width 0.4s ease;
+  }
+
+  nav.toc { display: flex; flex-direction: column; gap: 1.1rem; margin-top: 0.4rem; }
+  .toc-group-label {
+    font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #7C8CAE; font-weight: 600; margin-bottom: 0.5rem;
+  }
+  .toc-item {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.42rem 0.5rem; border-radius: 8px;
+    font-size: 0.85rem; color: #C6CEE0; cursor: pointer;
+    border: none; background: none; width: 100%; text-align: left;
+    font-family: inherit;
+  }
+  .toc-item:hover { background: rgba(255,255,255,0.06); }
+  .toc-item.active { background: rgba(168,130,63,0.22); color: #fff; font-weight: 600; }
+  .toc-dot {
+    width: 18px; height: 18px; border-radius: 50%; flex: none;
+    border: 1.5px solid #56618A; display: flex; align-items: center; justify-content: center;
+  }
+  .toc-item.done .toc-dot { background: var(--green); border-color: var(--green); }
+  .toc-item.active .toc-dot { border-color: var(--gold); }
+  .toc-dot svg { width: 10px; height: 10px; display: none; }
+  .toc-item.done .toc-dot svg { display: block; }
+
+  .rail-footer {
+    margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 0.72rem; color: #7C8CAE; line-height: 1.5;
+  }
+
+  /* ===================== Stage ===================== */
+  .stage {
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  .stage-scroll {
+    flex: 1; overflow-y: auto;
+    display: flex; justify-content: center;
+    padding: 3.2rem 2rem 2rem;
+  }
+  .screen { width: 100%; max-width: 700px; }
+
+  .kicker {
+    font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gold); font-weight: 600; margin-bottom: 0.6rem;
+  }
+  .screen h1 { font-size: 2rem; color: var(--navy); line-height: 1.18; }
+  .lede { font-size: 1.05rem; color: var(--ink-soft); margin-top: 0.9rem; line-height: 1.55; max-width: 60ch; }
+
+  .obj-list { list-style: none; margin: 1.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.7rem; }
+  .obj-list li {
+    display: flex; gap: 0.7rem; align-items: flex-start;
+    font-size: 0.96rem; color: var(--ink); line-height: 1.5;
+  }
+  .obj-list .tick {
+    width: 22px; height: 22px; border-radius: 50%; background: var(--navy-tint); color: var(--navy);
+    display: flex; align-items: center; justify-content: center; flex: none; margin-top: 0.1rem;
+  }
+  .obj-list .tick svg { width: 12px; height: 12px; }
+
+  .card {
+    background: var(--paper-raised); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 1.3rem 1.4rem; margin-top: 1.4rem; box-shadow: var(--shadow);
+  }
+  .card h3 { font-size: 1.02rem; color: var(--navy); margin-bottom: 0.5rem; }
+  .card p { margin: 0.4rem 0 0; font-size: 0.92rem; color: var(--ink-soft); line-height: 1.55; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-top: 1.4rem; }
+  @media (max-width: 620px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .cat-card {
+    background: var(--paper-raised); border: 1px solid var(--line); border-radius: 12px;
+    padding: 1rem 1.1rem; display: flex; gap: 0.7rem; align-items: flex-start;
+  }
+  .cat-card .icon {
+    width: 34px; height: 34px; border-radius: 9px; background: var(--red-tint); color: var(--red);
+    display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .cat-card .icon svg { width: 18px; height: 18px; }
+  .cat-card h4 { margin: 0; font-size: 0.92rem; color: var(--ink); font-weight: 600; }
+  .cat-card p { margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--ink-faint); line-height: 1.4; }
+
+  /* Scenario */
+  .scenario-frame {
+    background: var(--navy-tint); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 1.4rem 1.5rem; margin-top: 1.3rem;
+  }
+  .scenario-frame .tag {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: var(--navy); color: #fff; font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase; padding: 0.28rem 0.6rem; border-radius: 20px;
+  }
+  .scenario-frame .situation { margin-top: 0.9rem; font-size: 1rem; color: var(--ink); line-height: 1.55; }
+  .scenario-frame .situation .mono { background: rgba(31,56,100,0.08); padding: 0.05rem 0.3rem; border-radius: 4px; }
+
+  .options { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1.2rem; }
+  .option-btn {
+    text-align: left; font-family: inherit; font-size: 0.92rem; color: var(--ink);
+    background: var(--paper-raised); border: 1.5px solid var(--line); border-radius: 10px;
+    padding: 0.75rem 0.95rem; cursor: pointer; line-height: 1.45;
+    transition: border-color 0.15s ease, transform 0.1s ease;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--gold); }
+  .option-btn:disabled { cursor: default; }
+  .option-btn.correct { border-color: var(--green); background: var(--green-tint); }
+  .option-btn.incorrect { border-color: var(--red); background: var(--red-tint); }
+  .option-btn .letter {
+    display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: var(--navy-tint);
+    color: var(--navy); font-size: 0.72rem; font-weight: 700; align-items: center; justify-content: center;
+    margin-right: 0.6rem; flex: none;
+  }
+  .option-btn.correct .letter { background: var(--green); color: #fff; }
+  .option-btn.incorrect .letter { background: var(--red); color: #fff; }
+
+  .feedback {
+    margin-top: 1rem; border-radius: 10px; padding: 0.95rem 1.1rem;
+    font-size: 0.9rem; line-height: 1.55; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.good { background: var(--green-tint); color: var(--ink); border: 1px solid var(--green); }
+  .feedback.bad { background: var(--red-tint); color: var(--ink); border: 1px solid var(--red); }
+  .feedback strong { display: block; margin-bottom: 0.2rem; font-family: "IBM Plex Serif", serif; font-size: 0.95rem; }
+  .feedback .ref { display: block; margin-top: 0.6rem; font-size: 0.76rem; color: var(--ink-faint); font-family: "IBM Plex Mono", monospace; }
+
+  .rule-list { list-style: none; padding: 0; margin: 1.4rem 0 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  .rule-list li {
+    display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.9rem;
+    background: var(--paper-raised); border: 1px solid var(--line); border-radius: 10px; font-size: 0.9rem;
+  }
+  .rule-list .n {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--gold-tint); color: var(--gold);
+    font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 0.78rem;
+    display: flex; align-items: center; justify-content: center; flex: none;
+  }
+
+  /* Completion */
+  .complete-wrap { text-align: center; padding-top: 1.5rem; }
+  .complete-badge {
+    width: 76px; height: 76px; border-radius: 50%; background: var(--green-tint); color: var(--green);
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 1.3rem;
+  }
+  .complete-badge svg { width: 36px; height: 36px; }
+  .next-steps { text-align: left; margin-top: 1.6rem; display: flex; flex-direction: column; gap: 0.7rem; }
+
+  /* Nav bar */
+  .navbar {
+    border-top: 1px solid var(--line); background: var(--paper-raised);
+    padding: 1rem 2rem; display: flex; justify-content: center;
+  }
+  .navbar-inner { width: 100%; max-width: 700px; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .btn {
+    font-family: "IBM Plex Sans", sans-serif; font-size: 0.88rem; font-weight: 600;
+    padding: 0.65rem 1.15rem; border-radius: 9px; cursor: pointer; border: 1.5px solid transparent;
+  }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--navy-deep); }
+  .btn-primary:disabled { background: var(--line); color: var(--ink-faint); cursor: not-allowed; }
+  .btn-ghost { background: transparent; color: var(--ink-soft); border-color: var(--line); }
+  .btn-ghost:hover { border-color: var(--ink-faint); }
+  .btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+  .nav-hint { font-size: 0.76rem; color: var(--ink-faint); }
+
+  .ai-note {
+    margin-top: 2rem; padding-top: 1rem; border-top: 1px dashed var(--line);
+    font-size: 0.74rem; color: var(--ink-faint); line-height: 1.5;
+  }
+
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; }
+    .rail { position: relative; height: auto; }
+  }
+</style>
+
+<div class="app">
+  <aside class="rail">
+    <div>
+      <div class="brand-kicker">Self-Paced Learning · SP-AP-001</div>
+      <div class="brand-title">Exception Handling &amp; Compliance</div>
+      <div class="brand-sub">Modules 4–5 · Invoice Processing &amp; 3-Way Match</div>
+    </div>
+
+    <div class="progress-block">
+      <div class="progress-label"><span>Progress</span><span class="num" id="progressNum">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <nav class="toc" id="toc"></nav>
+
+    <div class="rail-footer">
+      Ashford Professional Services — Finance Operations<br>
+      Based on SOP-AP-001 &amp; JA-AP-001
+    </div>
+  </aside>
+
+  <div class="stage">
+    <div class="stage-scroll"><div class="screen" id="screen"></div></div>
+    <div class="navbar">
+      <div class="navbar-inner">
+        <button class="btn btn-ghost" id="btnBack">Back</button>
+        <span class="nav-hint" id="navHint"></span>
+        <button class="btn btn-primary" id="btnNext">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var ICONS = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    checkBig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.29 3.86l-8.18 14.18A2 2 0 0 0 3.82 21h16.36a2 2 0 0 0 1.71-2.96L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>',
+    scale: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7l-3 6a3.5 3.5 0 0 0 6 0l-3-6zM19 7l-3 6a3.5 3.5 0 0 0 6 0l-3-6zM5 7h14"/></svg>',
+    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
+    ban: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4a2 2 0 0 1 2-2h10"/></svg>',
+    percent: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
+    box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>',
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'
+  };
+
+  // ===================== Content model =====================
+  var SCREENS = [
+    // ---- Module 4 ----
+    { id: "m4-intro", module: "Module 4 · Exception Handling", type: "intro",
+      kicker: "Module 4 · ~45 min", title: "Exception Handling",
+      lede: "This is the module that closes the biggest gap identified in the Process Map: what to do when an invoice does <em>not</em> match cleanly. By the end, you'll classify any mismatch correctly and know exactly when to resolve it yourself versus escalate.",
+      objectives: [
+        "Classify a match discrepancy into one of six exception categories.",
+        "Apply the correct resolution action for each category, per SOP-AP-001 §6.",
+        "Distinguish situations you can resolve yourself from situations that require AP Manager escalation."
+      ] },
+
+    { id: "m4-why", module: "Module 4 · Exception Handling", type: "content",
+      kicker: "Why this matters", title: "The gap this module closes",
+      lede: "Before SOP-AP-001 existed, exception handling was the single largest source of inconsistency in this process — every associate resolved mismatches differently, based on whoever was available to ask.",
+      cards: [
+        { title: "Then", body: "Informal, undocumented, person-dependent resolution. No two associates handled the same exception the same way." },
+        { title: "Now", body: "Six defined categories, each with a documented condition and a required action. Consistency by design, not by memory." }
+      ] },
+
+    { id: "m4-overview", module: "Module 4 · Exception Handling", type: "categories",
+      kicker: "The six categories", title: "Every exception falls into one of these",
+      lede: "You'll practice each one on the following screens. Keep this map in mind — classification is always step one.",
+      categories: [
+        { icon: "percent", title: "Price variance — within tolerance", body: "≤2% or ≤$25/line. Approve, note, move on." },
+        { icon: "alert", title: "Price variance — above tolerance", body: "Escalate to AP Manager in writing." },
+        { icon: "scale", title: "Quantity mismatch", body: "Confirm with the requesting department." },
+        { icon: "box", title: "Missing goods/service receipt", body: "Hold. Notify requester. Don't proceed." },
+        { icon: "ban", title: "No PO on file", body: "Route to Non-PO workflow. Notify AP Manager." },
+        { icon: "copy", title: "Suspected duplicate", body: "Flag. Do not process. Confirm first." }
+      ] },
+
+    scenario({
+      id: "m4-s1", title: "Scenario 1 of 6 — Price Variance",
+      situation: 'You\'re matching an invoice from <span class="mono">Meridian Office Supply</span>. PO unit price: <span class="mono">$48.00</span>. Invoiced unit price: <span class="mono">$48.60</span>, quantity 40 units.',
+      question: "What do you do?",
+      options: [
+        { text: "Reject the invoice and send it back to the vendor.", correct: false,
+          feedback: "Not necessary. A variance this small doesn't require rejecting the invoice — check the tolerance first." },
+        { text: "Calculate the variance, confirm it's within tolerance, approve, and note the reason.", correct: true,
+          feedback: "Correct. $0.60 is 1.25% of $48.00 — within the 2%/$25 tolerance. Approve and proceed; no escalation needed." },
+        { text: "Escalate to the AP Manager regardless of the amount.", correct: false,
+          feedback: "That's the action for variances above tolerance. Escalating a within-tolerance variance creates unnecessary bottlenecks." }
+      ], ref: "SOP-AP-001 §6.1 — Price Variance Within Tolerance" }),
+
+    scenario({
+      id: "m4-s2", title: "Scenario 2 of 6 — Price Variance Above Tolerance",
+      situation: 'PO unit price: <span class="mono">$120.00</span>. Invoiced unit price: <span class="mono">$134.00</span>, quantity 10 units. Total variance: <span class="mono">$140.00</span>.',
+      question: "What do you do?",
+      options: [
+        { text: "Approve it — it's just one invoice and the vendor is reliable.", correct: false,
+          feedback: "Vendor reliability isn't the test — the dollar variance is. $14/unit exceeds both the 2% and $25 thresholds." },
+        { text: "Hold the invoice and escalate to the AP Manager in writing, with the variance summary.", correct: true,
+          feedback: "Correct. $14.00/unit exceeds tolerance. Written AP Manager approval is required before this proceeds — verbal sign-off doesn't satisfy the control." },
+        { text: "Adjust the PO price yourself to match the invoice.", correct: false,
+          feedback: "Associates don't have authority to modify PO pricing. That decision belongs to the AP Manager." }
+      ], ref: "SOP-AP-001 §6.2 — Price Variance Above Tolerance" }),
+
+    scenario({
+      id: "m4-s3", title: "Scenario 3 of 6 — Quantity Mismatch",
+      situation: "The invoice bills for 200 units. The Goods Receipt on file confirms only 180 units were received.",
+      question: "What do you do?",
+      options: [
+        { text: "Process the invoice as billed — the vendor knows what they shipped.", correct: false,
+          feedback: "Never approve based on the vendor's word alone. The GR is the internal record of what was actually received." },
+        { text: "Contact the requesting department to confirm the actual quantity before proceeding.", correct: true,
+          feedback: "Correct. The requesting department can confirm whether the GR was recorded in error or the vendor under/over-shipped. Get that in writing before matching." },
+        { text: "Split the difference and approve payment for 190 units.", correct: false,
+          feedback: "There's no procedure for 'splitting the difference.' Get a confirmed number before taking any action." }
+      ], ref: "SOP-AP-001 §6.3 — Quantity Mismatch" }),
+
+    scenario({
+      id: "m4-s4", title: "Scenario 4 of 6 — Missing Goods Receipt",
+      situation: "You pull up the PO to match an invoice, but no Goods/Service Receipt has been recorded against it at all.",
+      question: "What do you do?",
+      options: [
+        { text: "Assume the goods arrived since the invoice exists, and proceed with the match.", correct: false,
+          feedback: "An invoice existing doesn't confirm receipt. That's exactly the assumption this control exists to prevent." },
+        { text: "Place the invoice on hold and notify the requesting department that a GR is required.", correct: true,
+          feedback: "Correct. Without a GR, there's no confirmation the goods or services were received. Hold the invoice until it's recorded." },
+        { text: "Create the Goods Receipt yourself based on the invoice details.", correct: false,
+          feedback: "Associates in AP don't create GRs — that confirmation belongs to the requesting department, which actually received the goods." }
+      ], ref: "SOP-AP-001 §6.4 — Missing or Incomplete Goods/Service Receipt" }),
+
+    scenario({
+      id: "m4-s5", title: "Scenario 5 of 6 — No PO on File",
+      situation: "An invoice references PO number 4471, but no such PO exists in the ERP.",
+      question: "What do you do?",
+      options: [
+        { text: "Try to match it against the closest PO number you can find.", correct: false,
+          feedback: "Never substitute a similar-looking PO. If the referenced PO can't be located, this isn't a standard match at all." },
+        { text: "Route the invoice to the Non-PO Invoice Approval workflow and notify the AP Manager.", correct: true,
+          feedback: "Correct. This invoice falls outside the standard 3-way match entirely and needs a different approval path." },
+        { text: "Return the invoice to the vendor and take no further action.", correct: false,
+          feedback: "Returning it isn't the defined action here — this scenario has its own workflow. Route it correctly instead." }
+      ], ref: "SOP-AP-001 §6.5 — No Purchase Order on File" }),
+
+    scenario({
+      id: "m4-s6", title: "Scenario 6 of 6 — Suspected Duplicate",
+      situation: "You're about to log an invoice, but the same vendor, invoice number, and amount already appear in the system from two weeks ago.",
+      question: "What do you do?",
+      options: [
+        { text: "Process it — the goods might have been billed twice legitimately.", correct: false,
+          feedback: "That's exactly the assumption that lets duplicate payments slip through. Flag it before processing, don't assume." },
+        { text: "Flag it as a potential duplicate and confirm with the AP Manager before processing or rejecting it.", correct: true,
+          feedback: "Correct. Don't make the call alone either way — confirm first, then process or reject based on that confirmation." },
+        { text: "Silently delete the older invoice record and keep the new one.", correct: false,
+          feedback: "Never delete a record to resolve a discrepancy — that destroys the audit trail. Flag and confirm instead." }
+      ], ref: "SOP-AP-001 §6.6 — Suspected Duplicate Invoice" }),
+
+    { id: "m4-summary", module: "Module 4 · Exception Handling", type: "summary",
+      kicker: "Module 4 recap", title: "One decision rule to keep",
+      lede: "Six categories, one underlying principle:",
+      rules: [
+        "Classify the discrepancy before you do anything else.",
+        "Within tolerance → approve and document. Above tolerance or unclear → escalate in writing.",
+        "When in doubt, stop and ask. Never resolve an exception based on a verbal “it's fine.”"
+      ] },
+
+    // ---- Module 5 ----
+    { id: "m5-intro", module: "Module 5 · Controls & Compliance", type: "intro",
+      kicker: "Module 5 · ~30 min", title: "Controls & Compliance",
+      lede: "Every step you've learned so far exists inside a control environment. This module covers the three controls Internal Audit checks most often — and what happens when they're skipped.",
+      objectives: [
+        "Explain why segregation of duties applies to invoice processing.",
+        "Apply documentation requirements that create an audit-ready trail.",
+        "State the records retention requirement for AP documentation."
+      ] },
+
+    { id: "m5-sod", module: "Module 5 · Controls & Compliance", type: "content",
+      kicker: "Control 1", title: "Segregation of duties",
+      lede: "The person who matches and processes an invoice must never be the same person who approves it. This isn't about trust — it's a structural control that makes fraud and error harder to hide.",
+      cards: [
+        { title: "Your part", body: "You log, match, and route the invoice. That's it — you never approve your own submission, even if you're confident it's correct." },
+        { title: "Why it matters", body: "If one person can both create and approve a payment, a single error — or a single bad actor — can move money with no second check." }
+      ],
+      microCheck: {
+        prompt: "Quick check: you matched an invoice and it looks perfect. Your AP Manager is out this week. What do you do?",
+        options: [
+          { text: "Approve it yourself since you're confident it's correct — you can note it later.", correct: false,
+            feedback: "Confidence doesn't substitute for the control. Approving your own invoice breaks segregation of duties regardless of accuracy." },
+          { text: "Route it for approval to whoever is covering for the AP Manager, or hold it until they return.", correct: true,
+            feedback: "Correct. The approval step must go to a different, authorized person — never back to you." }
+        ] } },
+
+    { id: "m5-audit", module: "Module 5 · Controls & Compliance", type: "content",
+      kicker: "Control 2", title: "Documentation & the audit trail",
+      lede: "Every invoice — matched cleanly or resolved as an exception — needs a documentation trail that someone outside the process could follow without asking you to explain it.",
+      cards: [
+        { title: "What to keep", body: "Invoice, PO, GR, and approval record together as one package, retrievable within 24 hours of an audit request." },
+        { title: "What 'written' means", body: "An email or ERP comment — not a verbal conversation. If a decision isn't written down, it didn't happen for audit purposes." }
+      ],
+      microCheck: {
+        prompt: "Quick check: your AP Manager verbally tells you a price variance is fine over a hallway conversation. Is that sufficient?",
+        options: [
+          { text: "Yes — the AP Manager approved it, that's enough.", correct: false,
+            feedback: "A verbal approval leaves no audit trail. If it's not written down, SOP-AP-001 §7 treats it as unconfirmed." },
+          { text: "No — get it in writing (email or ERP comment) before proceeding.", correct: true,
+            feedback: "Correct. Written confirmation is the control. This is one of the most common compliance gaps auditors find." }
+        ] } },
+
+    { id: "m5-retention", module: "Module 5 · Controls & Compliance", type: "summaryPlus",
+      kicker: "Control 3", title: "Records retention",
+      lede: "Supporting documentation for every processed invoice must be retained for a minimum of 7 years, per company records retention policy. This applies whether the invoice matched cleanly or went through exception handling.",
+      rules: [
+        "Retain invoice, PO, GR, and approval records together — not scattered across systems.",
+        "Retention applies for 7 years minimum, regardless of match outcome.",
+        "Internal Audit can sample any processed invoice at any time — treat every file as if it will be reviewed."
+      ] },
+
+    { id: "complete", type: "complete",
+      kicker: "Self-paced learning complete", title: "Nice work — Modules 4 &amp; 5 are done",
+      lede: "You've covered every exception category and the three core controls behind this process. Here's what comes next in your onboarding curriculum (TC-AP-001):",
+      next: [
+        { title: "Knowledge Check", body: "A scored assessment covering Modules 1–5. 80% required to pass." },
+        { title: "Supervised Practice (Week 2)", body: "Process real invoices with AP Manager review before working independently." },
+        { title: "Ongoing reference", body: "Keep JA-AP-001 (Job Aid) at your desk, and use the AI-Powered FAQ for quick questions." }
+      ] }
+  ];
+
+  function scenario(cfg) {
+    return {
+      id: cfg.id, module: "Module 4 · Exception Handling", type: "scenario",
+      kicker: "Module 4 · Exception Handling", title: cfg.title, situation: cfg.situation, question: cfg.question,
+      options: cfg.options, ref: cfg.ref
+    };
+  }
+
+  // ===================== State =====================
+  var state = { index: 0, answered: {} };
+  try {
+    var saved = JSON.parse(localStorage.getItem("apTrainingProgress") || "null");
+    if (saved && typeof saved.index === "number") state = saved;
+  } catch (e) { /* storage unavailable — start fresh */ }
+
+  function persist() {
+    try { localStorage.setItem("apTrainingProgress", JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  // ===================== Sidebar / TOC =====================
+  var groups = [];
+  SCREENS.forEach(function (s, i) {
+    var g = groups[groups.length - 1];
+    var label = s.type === "complete" ? "Finish" : s.module;
+    if (!g || g.label !== label) { g = { label: label, items: [] }; groups.push(g); }
+    g.items.push({ i: i, title: shortTitle(s) });
+  });
+  function shortTitle(s) {
+    if (s.type === "scenario") return s.title.replace(/Scenario \d of 6 — /, "");
+    if (s.type === "complete") return "Complete";
+    return s.title.replace(/<[^>]+>/g, "");
+  }
+
+  function renderTOC() {
+    var toc = document.getElementById("toc");
+    toc.innerHTML = "";
+    groups.forEach(function (g) {
+      var wrap = document.createElement("div");
+      var label = document.createElement("div");
+      label.className = "toc-group-label";
+      label.textContent = g.label;
+      wrap.appendChild(label);
+      g.items.forEach(function (item) {
+        var btn = document.createElement("button");
+        btn.className = "toc-item" + (item.i === state.index ? " active" : "") + (state.answered[item.i] || item.i < state.index ? " done" : "");
+        btn.innerHTML = '<span class="toc-dot">' + ICONS.check + "</span><span>" + item.title + "</span>";
+        btn.addEventListener("click", function () { goTo(item.i); });
+        wrap.appendChild(btn);
+      });
+      toc.appendChild(wrap);
+    });
+    var pct = Math.round((Object.keys(state.answered).length + (state.index > 0 ? state.index : 0)) / SCREENS.length * 100);
+    pct = Math.round(state.index / (SCREENS.length - 1) * 100);
+    document.getElementById("progressNum").textContent = pct + "%";
+    document.getElementById("progressFill").style.width = pct + "%";
+  }
+
+  // ===================== Renderers =====================
+  function el(html) { var d = document.createElement("div"); d.innerHTML = html; return d.firstElementChild; }
+
+  function renderScreen() {
+    var s = SCREENS[state.index];
+    var root = document.getElementById("screen");
+    root.innerHTML = "";
+    root.appendChild(el('<div><div class="kicker">' + s.kicker + '</div><h1>' + s.title + "</h1></div>"));
+    if (s.lede) root.appendChild(el('<p class="lede">' + s.lede + "</p>"));
+
+    if (s.type === "intro") {
+      var ul = el('<ul class="obj-list"></ul>');
+      s.objectives.forEach(function (o) {
+        ul.appendChild(el('<li><span class="tick">' + ICONS.check + '</span><span>' + o + "</span></li>"));
+      });
+      root.appendChild(ul);
+    }
+
+    if (s.type === "content") {
+      var grid = el('<div class="grid-2"></div>');
+      s.cards.forEach(function (c) {
+        grid.appendChild(el('<div class="card"><h3>' + c.title + "</h3><p>" + c.body + "</p></div>"));
+      });
+      root.appendChild(grid);
+      if (s.microCheck) root.appendChild(renderMicroCheck(s));
+    }
+
+    if (s.type === "categories") {
+      var g2 = el('<div class="grid-2"></div>');
+      s.categories.forEach(function (c) {
+        g2.appendChild(el('<div class="cat-card"><div class="icon">' + ICONS[c.icon] + '</div><div><h4>' + c.title + "</h4><p>" + c.body + "</p></div></div>"));
+      });
+      root.appendChild(g2);
+    }
+
+    if (s.type === "scenario") root.appendChild(renderScenario(s));
+
+    if (s.type === "summary" || s.type === "summaryPlus") {
+      var rl = el('<ul class="rule-list"></ul>');
+      s.rules.forEach(function (r, i) {
+        rl.appendChild(el('<li><span class="n">' + (i + 1) + '</span><span>' + r + "</span></li>"));
+      });
+      root.appendChild(rl);
+    }
+
+    if (s.type === "complete") {
+      var wrap = el('<div class="complete-wrap"></div>');
+      wrap.appendChild(el('<div class="complete-badge">' + ICONS.checkBig + "</div>"));
+      var steps = el('<div class="next-steps"></div>');
+      s.next.forEach(function (n) {
+        steps.appendChild(el('<div class="card"><h3>' + n.title + "</h3><p>" + n.body + "</p></div>"));
+      });
+      wrap.appendChild(steps);
+      root.appendChild(wrap);
+    }
+
+    root.appendChild(el('<div class="ai-note">Content drafted with AI assistance from SOP-AP-001 and reviewed for accuracy against the source SOP. Scenario answers reflect SOP-AP-001 §6 exactly — no outcomes are invented beyond the documented procedure.</div>'));
+
+    updateNav();
+    renderTOC();
+    persist();
+  }
+
+  function renderMicroCheck(s) {
+    var mc = s.microCheck;
+    var wrap = el('<div class="scenario-frame"><span class="tag">Quick Check</span><p class="situation">' + mc.prompt + "</p></div>");
+    var opts = el('<div class="options"></div>');
+    var fb = el('<div class="feedback"></div>');
+    var answered = !!state.answered[s.id + "-mc"];
+    mc.options.forEach(function (o, i) {
+      var letter = String.fromCharCode(65 + i);
+      var b = el('<button class="option-btn"><span class="letter">' + letter + "</span>" + o.text + "</button>");
+      if (answered) {
+        b.disabled = true;
+        if (o.correct) b.classList.add("correct");
+        if (!o.correct && state.answered[s.id + "-mc"] === i) b.classList.add("incorrect");
+        if (state.answered[s.id + "-mc"] === i) { fb.className = "feedback show " + (o.correct ? "good" : "bad"); fb.innerHTML = "<strong>" + (o.correct ? "Correct." : "Not quite.") + "</strong>" + o.feedback; }
+      }
+      b.addEventListener("click", function () {
+        if (state.answered[s.id + "-mc"] !== undefined) return;
+        state.answered[s.id + "-mc"] = i;
+        renderScreen();
+      });
+      opts.appendChild(b);
+    });
+    wrap.appendChild(opts);
+    wrap.appendChild(fb);
+    return wrap;
+  }
+
+  function renderScenario(s) {
+    var wrap = el('<div class="scenario-frame"><span class="tag">Scenario</span><p class="situation">' + s.situation + "</p></div>");
+    var q = el('<p style="margin-top:0.9rem;font-weight:600;font-size:0.94rem;">' + s.question + "</p>");
+    wrap.appendChild(q);
+    var opts = el('<div class="options"></div>');
+    var fb = el('<div class="feedback"></div>');
+    var answeredIdx = state.answered[s.id];
+    s.options.forEach(function (o, i) {
+      var letter = String.fromCharCode(65 + i);
+      var b = el('<button class="option-btn"><span class="letter">' + letter + "</span>" + o.text + "</button>");
+      if (answeredIdx !== undefined) {
+        b.disabled = true;
+        if (o.correct) b.classList.add("correct");
+        if (!o.correct && answeredIdx === i) b.classList.add("incorrect");
+      }
+      b.addEventListener("click", function () {
+        if (state.answered[s.id] !== undefined) return;
+        state.answered[s.id] = i;
+        renderScreen();
+      });
+      opts.appendChild(b);
+    });
+    wrap.appendChild(opts);
+    if (answeredIdx !== undefined) {
+      var chosen = s.options[answeredIdx];
+      fb.className = "feedback show " + (chosen.correct ? "good" : "bad");
+      fb.innerHTML = "<strong>" + (chosen.correct ? "Correct." : "Not quite.") + "</strong>" + chosen.feedback + '<span class="ref">' + s.ref + "</span>";
+    }
+    wrap.appendChild(fb);
+    return wrap;
+  }
+
+  // ===================== Nav =====================
+  function requiresAnswer(s) {
+    if (s.type === "scenario") return state.answered[s.id] === undefined;
+    if (s.type === "content" && s.microCheck) return state.answered[s.id + "-mc"] === undefined;
+    return false;
+  }
+
+  function updateNav() {
+    var s = SCREENS[state.index];
+    document.getElementById("btnBack").disabled = state.index === 0;
+    var next = document.getElementById("btnNext");
+    var atEnd = state.index === SCREENS.length - 1;
+    next.textContent = atEnd ? "Restart Module" : "Next";
+    next.disabled = requiresAnswer(s);
+    document.getElementById("navHint").textContent = requiresAnswer(s) ? "Answer to continue" : "";
+  }
+
+  function goTo(i) { state.index = Math.max(0, Math.min(SCREENS.length - 1, i)); renderScreen(); window.scrollTo(0, 0); document.querySelector(".stage-scroll").scrollTop = 0; }
+
+  document.getElementById("btnBack").addEventListener("click", function () { goTo(state.index - 1); });
+  document.getElementById("btnNext").addEventListener("click", function () {
+    if (state.index === SCREENS.length - 1) { state = { index: 0, answered: {} }; goTo(0); return; }
+    goTo(state.index + 1);
+  });
+
+  renderScreen();
+})();
+</script>
